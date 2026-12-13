@@ -1,4 +1,4 @@
-name: Eval Coverage Check Action
+name: Eval Coverage Check public install
 on:
   push:
   pull_request:
@@ -20,7 +20,7 @@ jobs:
         run: python3 scripts/make-action-smoke-fixtures.py "$RUNNER_TEMP"
       - name: Install action and check the complete run
         id: complete
-        uses: ./
+        uses: hermes-labs-ai/eval-coverage-check-action@a1a36c87abef233d19821100796f94bfbb6fcbd7
         with:
           log: ${{ runner.temp }}/complete run.json
           roster: ${{ runner.temp }}/planned cases.json
@@ -28,7 +28,7 @@ jobs:
       - name: Check the run with one missing case
         id: incomplete
         continue-on-error: true
-        uses: ./
+        uses: hermes-labs-ai/eval-coverage-check-action@a1a36c87abef233d19821100796f94bfbb6fcbd7
         with:
           log: ${{ runner.temp }}/incomplete run.json
           roster: ${{ runner.temp }}/planned cases.json
