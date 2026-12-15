@@ -5,6 +5,7 @@ import os
 import re
 import sys
 from pathlib import Path
+from urllib.parse import quote
 
 # The runner uses isolated Python. Import only from this action's scripts.
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -42,6 +43,7 @@ def render(receipt, env):
         del counts["run_status"]
     compact = {k: v for k, v in counts.items() if v}
     pattern = json.dumps(compact)
+    fragment = quote(json.dumps(compact, separators=(",", ":")), safe="")
     breakdown = " · ".join(f"{k.replace('_', ' ')} **{v}**" for k, v in compact.items())
     if verdict == "held":
         advice = "Check run status, unexpected IDs and repeated attempts before interpreting scores."
@@ -65,6 +67,8 @@ def render(receipt, env):
 {breakdown}
 
 {advice}
+
+[Replay these counts in your browser](https://hermes-labs-ai.github.io/eval-coverage-check-action/#counts={fragment}) · The link contains the counts above. Review them before sharing.
 
 <details>
 <summary>Reproduce these counts in another repository</summary>

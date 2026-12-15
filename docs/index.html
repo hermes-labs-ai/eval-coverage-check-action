@@ -1,0 +1,838 @@
+<!doctype html>
+<html lang="en">
+<!--
+MIT License
+
+Copyright (c) 2026 Hermes Labs
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+-->
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="description" content="Account for every planned evaluation case. A local browser check for missing, unscored, errored and duplicate records in Inspect AI exports.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-dtvqe+LwReatjs0a+s0j2Go2XqF+kn9uc5ETYk19/XU='; style-src 'sha256-vIO0eSl9fv8NnWewsGGijL1918gWhCPDOpKEkPHlqMs='; connect-src 'none'; img-src 'none'; font-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <title>Replay missing Inspect AI scores · Eval Coverage Check</title>
+  <link rel="canonical" href="https://hermes-labs-ai.github.io/eval-coverage-check-action/">
+  <style>:root{color-scheme:light;--paper:#f5f3ed;--ink:#132823;--muted:#52635b;--line:#d3d9ce;--accent:#224e40;--wash:#e7ece2;--warn:#7c4c12;--white:#fffef9}*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--paper);color:var(--ink);font-family:ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:16px;line-height:1.65}a{color:inherit;text-underline-offset:4px}a:hover{text-decoration-thickness:2px}button,input{font:inherit}button,a,input,summary{outline-offset:5px}button{cursor:pointer}button:disabled{cursor:wait;opacity:.65}button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #9b561e}pre{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:13px;background:#eaece4;padding:18px;overflow:auto;border:1px solid var(--line);line-height:1.6}code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.86em;overflow-wrap:anywhere}.top{display:flex;justify-content:space-between;gap:20px;max-width:1280px;margin:0 auto;padding:26px 40px;border-bottom:1px solid var(--line)}.brand{font-weight:700;letter-spacing:-.02em;text-decoration:none}.brand span{font-weight:400;color:var(--muted)}.local{font-size:12px;letter-spacing:.02em;color:var(--muted)}main{max-width:1120px;padding:0 40px;margin:auto}.intro{padding:72px 0 58px;max-width:850px}.eyebrow{text-transform:uppercase;letter-spacing:.13em;font-size:11px;font-weight:700;margin:0 0 16px;color:var(--muted)}h1{font-family:Georgia,"Times New Roman",serif;font-weight:400;font-size:clamp(42px,6.1vw,76px);letter-spacing:-.045em;line-height:1.06;margin:0 0 28px}h2{font-family:Georgia,"Times New Roman",serif;font-size:clamp(26px,3.5vw,38px);font-weight:400;letter-spacing:-.035em;line-height:1.17;margin:0 0 20px}h3{font-family:Georgia,"Times New Roman",serif;font-size:26px;font-weight:400;line-height:1.2}.lede{max-width:650px;font-size:20px;line-height:1.55;color:var(--muted)}.intro-actions{display:flex;align-items:center;gap:24px;flex-wrap:wrap;margin:30px 0 22px}.primary{background:var(--accent);border:1px solid var(--accent);color:#fff;border-radius:2px;padding:14px 20px;display:inline-flex;gap:30px;justify-content:space-between;align-items:center;font-weight:600;font-size:14px}.primary:hover{background:#15392d}.secondary{background:transparent;border:1px solid var(--accent);padding:12px 18px;font-size:14px;font-weight:600;margin-top:24px}.secondary:hover{background:var(--wash)}.quiet{font-size:13px;color:var(--muted);max-width:75ch}.result{background:var(--white);border:1px solid var(--line);border-top:4px solid var(--accent);padding:30px;margin:0 0 64px;scroll-margin-top:20px}.result-top{display:flex;align-items:flex-start;justify-content:space-between;gap:20px}.result h2{margin:0}.badge{white-space:nowrap;font-size:11px;text-transform:uppercase;letter-spacing:.08em;font-weight:700;padding:7px 12px;background:var(--wash);border:1px solid var(--line)}.badge[data-status=incomplete],.badge[data-status=held]{background:#f7ead4;color:var(--warn);border-color:#e6c89b}.metrics{display:grid;grid-template-columns:repeat(3,1fr);margin:26px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}.metric{padding:20px 14px 20px 0}.metric+.metric{padding-left:24px;border-left:1px solid var(--line)}.metric strong{display:block;font-family:Georgia,"Times New Roman",serif;font-size:42px;line-height:1.15;font-weight:400;letter-spacing:-.04em}.metric span{font-size:12px;color:var(--muted)}.native{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:12px;color:var(--muted)}.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;text-align:left;font-size:13px}caption{text-align:left;font-weight:600;margin:18px 0 12px}th{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:600}td,th{padding:12px 10px 12px 0;border-bottom:1px solid var(--line);vertical-align:top}td:nth-child(2){font-variant-numeric:tabular-nums}td:first-child{font-weight:600;min-width:130px}td:last-child{color:var(--muted)}td{overflow-wrap:anywhere}.input-section{border-top:1px solid var(--line);padding:54px 0;scroll-margin-top:20px}.input-section>p{max-width:80ch}.fields{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin:30px 0 24px}label{display:flex;flex-direction:column;font-size:14px;font-weight:600;gap:10px}label span{font-size:12px;color:var(--muted);font-weight:400}input[type=file]{background:var(--white);padding:16px;border:1px solid var(--line);width:100%;font-size:13px}input[type=file]::file-selector-button{border:1px solid var(--line);background:var(--wash);padding:7px 10px;margin-right:12px;cursor:pointer}input[type=text]{padding:11px 14px;background:var(--white);border:1px solid var(--line);border-radius:0;max-width:360px}.scorer{margin-bottom:24px}.error{padding:16px;border:1px solid #b57c55;background:#f7e4d9;color:#692b10}details{border-top:1px solid var(--line);margin-top:24px;padding-top:16px;font-size:14px}summary{cursor:pointer;font-weight:600}details p{max-width:80ch}.privacy{background:var(--wash);padding:24px;margin-top:30px;font-size:14px}.privacy p{max-width:80ch}.text-button{background:transparent;border:0;padding:0;text-decoration:underline;text-underline-offset:4px;color:var(--accent);font-size:13px}.next{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:64px;border-top:1px solid var(--line);padding:54px 0}.next>div,.next>aside{min-width:0}.next aside{border-left:1px solid var(--line);padding-left:32px}.next aside p{font-size:14px}.next aside h3{margin-top:0}footer{border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:30px;font-size:11px;color:var(--muted);padding:26px 0 40px}footer a{white-space:nowrap}.result[hidden],.error[hidden]{display:none}@media(max-width:700px){.top{padding:20px}.local{font-size:10px}main{padding:0 20px}.intro{padding:50px 0 40px}.lede{font-size:18px}.result{padding:22px 18px}.result-top{display:block}.badge{display:inline-block;margin-top:16px}.metrics{grid-template-columns:1fr}.metric,.metric+.metric{padding:16px 0;border-left:0}.metric+.metric{border-top:1px solid var(--line)}.metric strong{font-size:36px}.metric span{font-size:13px}.fields,.next{grid-template-columns:1fr;gap:24px}.next>div,.next>aside{min-width:0}.next aside{border-left:0;border-top:1px solid var(--line);padding:26px 0 0}.intro-actions{align-items:flex-start;gap:20px;flex-direction:column}footer{flex-direction:column;gap:12px}h1 br{display:none}}@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+[hidden]{display:none!important}
+.intro-actions .secondary{margin:0;padding:14px 20px}
+.toggle{flex-direction:row;align-items:center;cursor:pointer;width:fit-content}
+.toggle input{width:18px;height:18px;accent-color:var(--accent);margin:0}
+.fields{grid-template-columns:repeat(2,minmax(0,1fr))}
+.fields label,input{min-width:0}
+#log-label{font:inherit;color:inherit}
+.scorer{margin:0}
+.scorer input{max-width:none;padding:18px 14px}
+#pair-filter{max-width:260px}
+select{font:inherit;background:var(--white);padding:10px 12px;color:var(--ink);border:1px solid var(--accent)}
+select:focus-visible,.table-wrap:focus-visible{outline:3px solid #9b561e;outline-offset:3px}
+#cases td:first-child{white-space:pre-wrap;unicode-bidi:isolate}
+#cases td:last-child{font-weight:600}
+.metrics.paired{gap:1px;background:var(--line)}
+.paired .metric{background:var(--white);border:0;padding:14px 18px}
+.paired.held{grid-template-columns:repeat(2,minmax(0,1fr))}
+.paired:not(.held) .metric:first-child{color:var(--accent);background:var(--wash)}
+.paired:not(.held) .metric:nth-child(2){color:var(--warn);background:#f7ead4}
+@media(max-width:700px){
+  .fields{grid-template-columns:minmax(0,1fr)}
+  .metrics.paired{grid-template-columns:repeat(2,minmax(0,1fr));margin:16px 0}
+  .paired .metric{padding:10px 8px}
+  .paired .metric span{display:block;line-height:1.4}
+  #local table{min-width:480px}
+}
+
+.replay{padding:20px;background:var(--wash);border:1px solid var(--line);margin:20px 0}
+.replay p{max-width:72ch}
+.replay textarea{display:block;width:100%;font:14px/1.45 ui-monospace,monospace;padding:12px;margin:8px 0;color:var(--ink);background:white;border:1px solid var(--muted);resize:vertical}
+.replay textarea:focus{outline:3px solid #9b561e;outline-offset:2px}
+.replay .secondary{margin:4px 8px 6px 0}
+.replay .primary{margin:4px 8px 6px 0}
+.replay details{margin-top:12px}
+.replay summary{font-weight:bold;cursor:pointer}
+.replay h3{font-size:21px;margin:0 0 10px}
+.replay [role=alert]{color:#8c3315}
+</style>
+  <!-- Bundled Eval Coverage Check 0.3.0 browser core, MIT. See README for provenance. -->
+  <script type="module">// eval-coverage-check/coverage.mjs
+var VERSION = "0.3.0";
+var MAX_BYTES = 2 * 1024 * 1024;
+var MAX_CASES = 1e4;
+var OUTCOMES = ["pass", "fail", "scored", "unscored", "no_scorer_result"];
+var STATES = ["pass", "fail", "scored", "explicit_unscored", "no_scorer_result", "error_with_score", "error_with_unscored", "error_without_score", "missing_record", "ambiguous_record"];
+var InputError = class extends Error {
+  constructor(message) {
+    super(message);
+    this.name = "InputError";
+  }
+};
+function reject(message) {
+  throw new InputError(message);
+}
+function object(value, location, required, optional = []) {
+  if (value === null || typeof value !== "object" || Array.isArray(value)) reject(`${location}: expected an object.`);
+  const keys = Object.keys(value);
+  if (required.some((key) => !Object.hasOwn(value, key)) || keys.some((key) => ![...required, ...optional].includes(key))) {
+    reject(`${location}: expected only ${required.join(", ")}${optional.length ? `; optional ${optional.join(", ")}` : ""}.`);
+  }
+}
+function label(value, location) {
+  if (typeof value !== "string" || !value.trim() || value.length > 200 || /[\u0000-\u001f\u007f]/u.test(value)) reject(`${location}: expected nonblank text, at most 200 characters, without control characters.`);
+}
+function identity(row, location) {
+  if (typeof row.id === "string") label(row.id, `${location}.id`);
+  else if (!Number.isSafeInteger(row.id) || Object.is(row.id, -0)) reject(`${location}.id: expected text or a safe integer (not negative zero).`);
+  if (!Number.isSafeInteger(row.epoch) || row.epoch < 1) reject(`${location}.epoch: expected a positive safe integer.`);
+  return JSON.stringify([typeof row.id, row.id, row.epoch]);
+}
+function parseInput(text, { maxBytes = MAX_BYTES, allowNonFinite = false } = {}) {
+  if (typeof text !== "string") reject("Input must be JSON text.");
+  if (new TextEncoder().encode(text).length > maxBytes) reject("Input exceeds the supported size limit.");
+  let pos = 0;
+  const ws = () => {
+    while (/[ \t\r\n]/u.test(text[pos] || "") && pos < text.length) pos++;
+  };
+  function string() {
+    const start = pos++;
+    while (pos < text.length) {
+      const c = text[pos++];
+      if (c === "\\") {
+        pos++;
+        continue;
+      }
+      if (c === '"') {
+        try {
+          return JSON.parse(text.slice(start, pos));
+        } catch {
+          reject("Invalid JSON string.");
+        }
+      }
+    }
+    reject("Unterminated JSON string.");
+  }
+  function value(depth = 0) {
+    if (depth > 40) reject("JSON nesting exceeds 40 levels.");
+    ws();
+    const c = text[pos];
+    if (c === '"') return string();
+    if (c === "{" || c === "[") {
+      const isObject = c === "{";
+      const result2 = isObject ? /* @__PURE__ */ Object.create(null) : [];
+      const keys = /* @__PURE__ */ new Set();
+      const close = isObject ? "}" : "]";
+      pos++;
+      ws();
+      if (text[pos] === close) {
+        pos++;
+        return result2;
+      }
+      for (; ; ) {
+        ws();
+        let key;
+        if (isObject) {
+          if (text[pos] !== '"') reject("Invalid JSON object key.");
+          key = string();
+          if (keys.has(key)) reject("Duplicate JSON object key; input is ambiguous.");
+          keys.add(key);
+          ws();
+          if (text[pos++] !== ":") reject("Invalid JSON object separator.");
+        }
+        const item = value(depth + 1);
+        if (isObject) result2[key] = item;
+        else result2.push(item);
+        ws();
+        if (text[pos] === close) {
+          pos++;
+          return result2;
+        }
+        if (text[pos++] !== ",") reject("Invalid JSON collection separator.");
+      }
+    }
+    if (allowNonFinite) {
+      const special = /^(?:NaN|-?Infinity|-?Inf)/u.exec(text.slice(pos));
+      if (special) {
+        pos += special[0].length;
+        return special[0] === "NaN" ? NaN : special[0].startsWith("-") ? -Infinity : Infinity;
+      }
+    }
+    const match = /^(?:true|false|null|-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?)/u.exec(text.slice(pos));
+    if (!match) reject("Invalid JSON value.");
+    pos += match[0].length;
+    return JSON.parse(match[0]);
+  }
+  const result = value();
+  ws();
+  if (pos !== text.length) reject("Unexpected text after JSON value.");
+  return result;
+}
+function audit(input) {
+  object(input, "input", ["schema_version", "run", "planned", "records"]);
+  if (input.schema_version !== 1) reject("schema_version must be 1.");
+  object(input.run, "run", ["id", "attempt", "scorer"], ["status"]);
+  for (const key of ["id", "attempt", "scorer"]) label(input.run[key], `run.${key}`);
+  if (Object.hasOwn(input.run, "status") && !["success", "error", "cancelled", "started"].includes(input.run.status)) reject("run.status: expected success, error, cancelled or started.");
+  if (!Array.isArray(input.planned) || !input.planned.length || input.planned.length > MAX_CASES) reject("planned must contain 1 to 10,000 cases; an empty plan cannot establish coverage.");
+  if (!Array.isArray(input.records) || input.records.length > MAX_CASES) reject("records must contain at most 10,000 records.");
+  const planned = /* @__PURE__ */ new Map();
+  input.planned.forEach((row, index) => {
+    object(row, `planned[${index}]`, ["id", "epoch"]);
+    const key = identity(row, `planned[${index}]`);
+    if (planned.has(key)) reject(`planned[${index}]: duplicate planned identity.`);
+    planned.set(key, row);
+  });
+  const observed = /* @__PURE__ */ new Map();
+  let unknown = 0;
+  input.records.forEach((row, index) => {
+    object(row, `records[${index}]`, ["id", "epoch", "outcome", "error"]);
+    const key = identity(row, `records[${index}]`);
+    if (!OUTCOMES.includes(row.outcome)) reject(`records[${index}].outcome: expected ${OUTCOMES.join(", ")}.`);
+    if (typeof row.error !== "boolean") reject(`records[${index}].error: expected an explicit boolean.`);
+    if (!planned.has(key)) unknown++;
+    const rows = observed.get(key) || [];
+    rows.push(row);
+    observed.set(key, rows);
+  });
+  const states = Object.fromEntries(STATES.map((key) => [key, 0]));
+  let duplicateIdentities = 0;
+  let duplicateExtraRecords = 0;
+  for (const rows of observed.values()) if (rows.length > 1) {
+    duplicateIdentities++;
+    duplicateExtraRecords += rows.length - 1;
+  }
+  const details = [];
+  for (const [key, row] of planned) {
+    const rows = observed.get(key) || [];
+    let state;
+    if (!rows.length) state = "missing_record";
+    else if (rows.length > 1) state = "ambiguous_record";
+    else {
+      const sample = rows[0];
+      if (sample.error) {
+        state = sample.outcome === "unscored" ? "error_with_unscored" : sample.outcome === "no_scorer_result" ? "error_without_score" : "error_with_score";
+      } else state = sample.outcome === "unscored" ? "explicit_unscored" : sample.outcome;
+    }
+    states[state]++;
+    details.push({ id: row.id, epoch: row.epoch, state });
+  }
+  const scoreWithoutError = states.pass + states.fail + states.scored;
+  const scoreWithError = states.error_with_score;
+  const recordsPresent = input.planned.length - states.missing_record;
+  const held = unknown > 0 || duplicateIdentities > 0 || input.run.status !== void 0 && input.run.status !== "success";
+  const status = held ? "held" : scoreWithoutError === input.planned.length ? "complete" : "incomplete";
+  const summary = {
+    report_schema_version: 1,
+    checker: `hermes-eval-coverage/${VERSION}`,
+    status,
+    run_status: input.run.status ?? "not_supplied",
+    planned_cases: input.planned.length,
+    supplied_records: input.records.length,
+    record_present_cases: recordsPresent,
+    unambiguous_record_cases: recordsPresent - states.ambiguous_record,
+    score_without_error_cases: scoreWithoutError,
+    score_with_error_cases: scoreWithError,
+    states,
+    anomalies: { unknown_records: unknown, duplicate_identities: duplicateIdentities, duplicate_extra_records: duplicateExtraRecords },
+    boundary: "Coverage accounting only. Outcomes are supplied by the producer. No correctness, safety, or accuracy determination. One run, attempt, and scorer per input; attempts must not be merged. Export excludes case IDs, run metadata, and raw content."
+  };
+  return { summary, details };
+}
+var EXAMPLE = {
+  schema_version: 1,
+  run: { id: "synthetic-demo", attempt: "1", scorer: "compare_answer" },
+  planned: ["answered", "judge-no-score", "grader-unscored", "solver-error", "not-run"].map((id) => ({ id, epoch: 1 })),
+  records: [
+    { id: "answered", epoch: 1, outcome: "pass", error: false },
+    { id: "judge-no-score", epoch: 1, outcome: "no_scorer_result", error: false },
+    { id: "grader-unscored", epoch: 1, outcome: "unscored", error: false },
+    { id: "solver-error", epoch: 1, outcome: "no_scorer_result", error: true }
+  ]
+};
+
+// eval-coverage-check/inspect-json.mjs
+var VERIFIED_VERSIONS = ["0.3.295", "0.3.297"];
+var INSPECT_VERSIONS = VERIFIED_VERSIONS.join(" or ");
+var MAX_LOG_BYTES = 20 * 1024 * 1024;
+function fail(message) {
+  throw new InputError(message);
+}
+function obj(value, name) {
+  if (value === null || typeof value !== "object" || Array.isArray(value)) fail(`${name}: expected an object.`);
+}
+function count(value, name) {
+  if (value !== null && value !== void 0 && (!Number.isSafeInteger(value) || value < 0)) fail(`${name}: expected a nonnegative safe integer or null.`);
+  return value ?? null;
+}
+function normalizeInspect(log, planned, scorer) {
+  obj(log, "Inspect log");
+  if (log.version !== 2) fail("Expected Inspect log format version 2.");
+  if (Object.hasOwn(log, "invalidated") && log.invalidated !== false) fail("Invalidated logs are unsupported.");
+  obj(log.eval, "Inspect eval");
+  obj(log.eval.packages, "Inspect packages");
+  if (!VERIFIED_VERSIONS.includes(log.eval.packages.inspect_ai)) fail(`Native JSON support is verified only for Inspect AI ${INSPECT_VERSIONS}.`);
+  if (!["success", "error", "cancelled", "started"].includes(log.status)) fail("Unrecognized native run status.");
+  if (!Array.isArray(log.samples)) fail("A full native dump with a samples array is required; header-only logs cannot establish sample coverage.");
+  if (log.samples.length > MAX_CASES) fail("Native log has more than 10,000 samples.");
+  if (!Array.isArray(log.eval.scorers)) fail("Native log is missing scorer declarations.");
+  const known = /* @__PURE__ */ new Set();
+  for (const declaration of log.eval.scorers) {
+    obj(declaration, "Scorer declaration");
+    if (declaration.score_name != null && typeof declaration.score_name !== "string") fail("Invalid scorer key.");
+    const name = declaration.score_name || declaration.name;
+    if (typeof name !== "string") fail("Invalid native scorer declaration.");
+    known.add(name);
+  }
+  const records = log.samples.map((sample, index) => {
+    obj(sample, `sample[${index}]`);
+    if (sample.invalidation != null) fail("Cannot audit runs containing invalidated samples.");
+    const scores = sample.scores ?? /* @__PURE__ */ Object.create(null);
+    obj(scores, `sample[${index}].scores`);
+    for (const name of Object.keys(scores)) known.add(name);
+    if (sample.error !== void 0 && sample.error !== null && typeof sample.error !== "string") obj(sample.error, `sample[${index}].error`);
+    let outcome;
+    if (!Object.hasOwn(scores, scorer)) outcome = "no_scorer_result";
+    else {
+      const score = scores[scorer];
+      obj(score, `sample[${index}].score`);
+      if (!Object.hasOwn(score, "value") || score.value === null) fail("Selected native score has no supported value; null is not treated as unscored.");
+      const value = score.value;
+      if (typeof value === "number" && Number.isNaN(value)) outcome = "unscored";
+      else if (typeof value === "number" && !Number.isFinite(value)) fail("An infinite selected score is unsupported.");
+      else if (value === "C") outcome = "pass";
+      else if (value === "I") outcome = "fail";
+      else outcome = "scored";
+    }
+    return { id: sample.id, epoch: sample.epoch, outcome, error: sample.error !== void 0 && sample.error !== null };
+  });
+  if (!known.has(scorer)) fail("Selected scorer does not exist in this log.");
+  if (log.results !== null && log.results !== void 0) obj(log.results, "Native results");
+  const native = {
+    status: log.status,
+    total_samples: count(log.results?.total_samples ?? log.total_samples, "Native total_samples"),
+    completed_samples: count(log.results?.completed_samples, "Native completed_samples")
+  };
+  if (records.length === 0 && native.completed_samples > 0) fail("Log claims completed samples but contains none of their records.");
+  return {
+    input: { schema_version: 1, run: { id: log.eval.run_id, attempt: log.eval.eval_id, scorer, status: log.status }, planned, records },
+    native
+  };
+}
+function inspectNativeText(logText, rosterText, scorer) {
+  const log = parseInput(logText, { maxBytes: MAX_LOG_BYTES, allowNonFinite: true });
+  const planned = parseInput(rosterText);
+  const normalized = normalizeInspect(log, planned, scorer);
+  const result = audit(normalized.input);
+  result.summary.native = normalized.native;
+  result.summary.adapter = `inspect-ai/${log.eval.packages.inspect_ai} full native JSON dump; no retry selection or native metric recomputation`;
+  return result;
+}
+
+// eval-coverage-check/pair.mjs
+function inspectSide(side, text, roster, scorer) {
+  try {
+    return inspectNativeText(text, roster, scorer);
+  } catch (error) {
+    if (error instanceof InputError) throw new InputError(`${side} log or roster rejected. ${error.message}`);
+    throw error;
+  }
+}
+function transition(before, after, held) {
+  if (before === "missing_record" || after === "missing_record") return "missing";
+  if (held) return "withheld";
+  if (before === "pass" && after === "pass") return "cc";
+  if (before === "pass" && after === "fail") return "ci";
+  if (before === "fail" && after === "pass") return "ic";
+  if (before === "fail" && after === "fail") return "ii";
+  return "withheld";
+}
+function compareNativeTexts(beforeText, afterText, rosterText, scorer) {
+  const before = inspectSide("Before", beforeText, rosterText, scorer);
+  const after = inspectSide("After", afterText, rosterText, scorer);
+  const held = before.summary.status === "held" || after.summary.status === "held";
+  const counts = { cc: 0, ci: 0, ic: 0, ii: 0, missing: 0, withheld: 0 };
+  const details = before.details.map(({ id, epoch, state }, index) => {
+    const next = after.details[index].state;
+    const kind = transition(state, next, held);
+    counts[kind]++;
+    return { id, epoch, before: state, after: next, transition: kind };
+  });
+  const summary = {
+    report_schema_version: 1,
+    status: held ? "held" : counts.missing || counts.withheld ? "incomplete" : "complete",
+    planned_cases: details.length,
+    ...counts,
+    before: before.summary,
+    after: after.summary,
+    boundary: "Supplied C/I labels only, in before-to-after order. Missing means either record is absent. A hold withholds all present pairs. No check of task or scorer equivalence, correctness, or statistical significance."
+  };
+  return { summary, details };
+}
+function pairExample() {
+  const scorer = "answer";
+  const roster = ["kept-c", "c-to-i", "i-to-c", "kept-i", "numeric", "missing"].map((id) => ({ id, epoch: 1 }));
+  function log(side, values) {
+    const samples = values.map((value, i) => ({ ...roster[i], scores: { [scorer]: { value } } }));
+    if (side === "after") samples.reverse();
+    return JSON.stringify({
+      version: 2,
+      status: "success",
+      eval: { run_id: side, eval_id: `synthetic-${side}`, packages: { inspect_ai: "0.3.295" }, scorers: [{ name: scorer }] },
+      results: { total_samples: samples.length, completed_samples: samples.length },
+      samples
+    }, null, 2);
+  }
+  return {
+    beforeText: log("before", ["C", "C", "I", "I", 0.5]),
+    afterText: log("after", ["C", "I", "C", "I", 0.5]),
+    rosterText: JSON.stringify(roster, null, 2),
+    scorer
+  };
+}
+
+// eval-coverage-check/app.mjs
+var $ = (id) => document.getElementById(id);
+var labels = {
+  pass: ["Reported pass", "The producer supplied C / pass; no recorded error."],
+  fail: ["Reported fail", "The producer supplied I / fail; no recorded error."],
+  scored: ["Other recorded score", "A score exists; this check does not apply a pass threshold."],
+  explicit_unscored: ["Explicitly unscored", "The selected scorer supplied an explicit unscored result."],
+  no_scorer_result: ["No scorer result", "A record exists, but the selected scorer supplied no score."],
+  error_with_score: ["Error with score", "A score and an execution error coexist; it is not counted as error-free evidence."],
+  error_with_unscored: ["Error with unscored", "An error and an explicit unscored result coexist."],
+  error_without_score: ["Error without score", "A record has an error and no selected scorer result."],
+  missing_record: ["Missing record", "The planned ID and epoch have no record in this log."],
+  ambiguous_record: ["Ambiguous record", "Multiple records share this planned identity; none is selected."]
+};
+var outcomes = Object.fromEntries([...$("transition").options].map((option) => [option.value, option.text]));
+var receipt = null;
+var pairs = [];
+var sequence = 0;
+var sha256 = async (bytes) => [...new Uint8Array(await crypto.subtle.digest("SHA-256", bytes))].map((n) => n.toString(16).padStart(2, "0")).join("");
+function cell(row, content, kind = "td") {
+  const node = document.createElement(kind);
+  node.textContent = String(content);
+  row.append(node);
+}
+function metrics(items) {
+  for (const [number, label2] of items) {
+    const metric = document.createElement("div");
+    metric.className = "metric";
+    const strong = document.createElement("strong");
+    strong.textContent = String(number);
+    const span = document.createElement("span");
+    span.textContent = label2;
+    metric.append(strong, span);
+    $("metrics").append(metric);
+  }
+}
+function anomaliesFor(summary) {
+  const { unknown_records, duplicate_identities, duplicate_extra_records } = summary.anomalies;
+  const anomalies = [];
+  if (unknown_records) anomalies.push(`${unknown_records} unplanned record(s), excluded from the planned denominator`);
+  if (duplicate_identities) anomalies.push(`${duplicate_identities} duplicate identity group(s), ${duplicate_extra_records} extra record(s)`);
+  if (summary.run_status !== "success" && summary.run_status !== "not_supplied") anomalies.push(`native run status ${summary.run_status}; a non-successful run is held`);
+  return anomalies;
+}
+function renderSingle({ summary, details }) {
+  $("result-title").textContent = summary.status === "complete" ? "Score evidence is complete." : summary.status === "held" ? "Resolve the held records first." : "Some score evidence is missing.";
+  metrics([[summary.planned_cases, "planned cases"], [summary.record_present_cases, "with at least one record"], [summary.score_without_error_cases, "with a score and no error"]]);
+  $("native").textContent = summary.native ? `Native run status: ${summary.native.status} \xB7 native total: ${summary.native.total_samples ?? "unknown"} \xB7 native completed: ${summary.native.completed_samples ?? "unknown"}` : "This example supplies five planned cases and four records. It is not a model benchmark.";
+  $("interpretation").textContent = summary.status === "complete" ? "Every planned identity has one score-bearing record without an execution error. Reported failures remain failures; this does not establish answer correctness or scorer quality." : "Missing, unscored and errored cases stay in the planned denominator. The log alone does not establish why a record or score is absent.";
+  $("states").replaceChildren();
+  for (const [state, value] of Object.entries(summary.states)) {
+    const row = document.createElement("tr");
+    cell(row, labels[state][0]);
+    cell(row, value);
+    cell(row, labels[state][1]);
+    $("states").append(row);
+  }
+  $("cases").replaceChildren();
+  for (const item of details) {
+    const row = document.createElement("tr");
+    cell(row, item.id);
+    cell(row, typeof item.id);
+    cell(row, item.epoch);
+    cell(row, labels[item.state][0]);
+    $("cases").append(row);
+  }
+  const anomalies = anomaliesFor(summary);
+  $("anomalies").textContent = anomalies.length ? `Held: ${anomalies.join("; ")}. Fix identity/run problems before interpreting coverage.` : "No unplanned or duplicate identities were found in the supplied records.";
+}
+function filterCases() {
+  const choice = $("transition").value;
+  const rows = document.createDocumentFragment();
+  for (const item of pairs) {
+    if (choice && item.transition !== choice) continue;
+    const row = document.createElement("tr");
+    cell(row, item.id);
+    cell(row, typeof item.id);
+    cell(row, item.epoch);
+    cell(row, labels[item.before][0]);
+    cell(row, labels[item.after][0]);
+    cell(row, outcomes[item.transition]);
+    rows.append(row);
+  }
+  $("match-count").textContent = `${rows.childElementCount} of ${pairs.length} planned cases`;
+  $("cases").replaceChildren(rows);
+}
+$("transition").addEventListener("change", filterCases);
+function renderPair({ summary, details }) {
+  const { before, after, planned_cases, ic, ci, cc, ii, missing, withheld, status } = summary;
+  const held = status === "held";
+  const matched = ic + ci + cc + ii;
+  $("result-title").textContent = held ? `Comparison on hold for ${planned_cases} planned cases.` : `${matched} of ${planned_cases} cases comparable.`;
+  const counts = held ? [] : [[ic, "Improved \xB7 I \u2192 C"], [ci, "Regressed \xB7 C \u2192 I"], [cc, "Both correct \xB7 C \u2192 C"], [ii, "Both incorrect \xB7 I \u2192 I"]];
+  metrics([...counts, [missing, "Missing record"], [withheld, "Withheld"]]);
+  $("native").textContent = held ? "" : `Among comparable cases \xB7 Before ${cc + ci} C / ${ii + ic} I \xB7 After ${cc + ic} C / ${ii + ci} I`;
+  $("interpretation").textContent = "Missing means a planned case has no record in one or both runs. " + (held ? "All remaining pairs are withheld until both runs succeed without duplicate or unplanned identities." : "Withheld pairs have both records and lack two error-free C or I scores. Changes reflect the scorer\u2019s labels only.");
+  $("anomalies").textContent = [["Before", before], ["After", after]].flatMap(([side, run2]) => anomaliesFor(run2).map((reason) => `${side} \xB7 ${reason}.`)).join(" ");
+  pairs = details;
+  filterCases();
+}
+function render(result, isExample) {
+  const { summary } = result;
+  receipt = summary;
+  $("example-label").textContent = isExample ? "Designed example \xB7 no model executed" : "Your selected local files";
+  $("status").textContent = summary.status === "complete" ? "Coverage complete" : summary.status === "held" ? "Held" : "Incomplete";
+  $("status").dataset.status = summary.status;
+  const paired = Boolean(summary.before);
+  for (const id of ["pair-filter", "match-count", "second-state", "outcome"]) $(id).hidden = !paired;
+  $("state-table").hidden = paired;
+  $("metrics").classList.toggle("paired", paired);
+  $("metrics").classList.toggle("held", paired && summary.status === "held");
+  $("first-state").textContent = paired ? "Before" : "State";
+  if (paired) renderPair(result);
+  else renderSingle(result);
+  if (summary.synthetic) {
+    $("example-label").textContent = "Synthetic replay · Generated from counts";
+    $("native").textContent = "Reconstructed from counts. The original evidence was not checked.";
+    $("interpretation").textContent = Object.entries(compact(summary)).map(([key, value]) => key.replaceAll("_", " ") + " " + value).join(" · ") +
+      (summary.status === "complete" ? ". Every case has a score, even if the answer was wrong." : ". Check the state table below for details.");
+  }
+  $("which-run").hidden = !paired;
+  $("side").value = "before";
+  showReplay();
+  $("result").hidden = false;
+  $("input-error").hidden = true;
+  $("download").disabled = false;
+  $("result-title").focus({ preventScroll: true });
+  $("result").scrollIntoView({ block: "start" });
+}
+async function read(file, limit) {
+  if (!file) throw new Error("Choose each required file.");
+  if (file.size > limit) throw new Error("A selected file exceeds the documented size limit.");
+  const bytes = await file.arrayBuffer();
+  if (bytes.byteLength > limit) throw new Error("A selected file exceeds the documented size limit.");
+  return { bytes, text: new TextDecoder("utf-8", { fatal: true }).decode(bytes) };
+}
+function resetResults(preserveDraft = false) {
+  sequence++;
+  receipt = null;
+  if (preserveDraft !== true) $("pattern").value = "";
+  for (const id of ["share-url","yaml"]) $(id).value = "";
+  $("share").open = false;
+  $("expect").textContent = "";
+  $("replay-error").textContent = "";
+  pairs = [];
+  $("check").disabled = false;
+  $("download").disabled = true;
+  $("result").hidden = true;
+  $("local").open = false;
+  $("transition").value = "";
+  $("input-error").hidden = true;
+  for (const id of ["cases", "states", "metrics", "native", "interpretation", "anomalies", "input-error", "match-count", "result-title"]) $(id).replaceChildren();
+}
+function updateMode() {
+  const paired = $("paired").checked;
+  $("after-field").hidden = !paired;
+  $("after-file").disabled = !paired;
+  if (!paired) $("after-file").value = "";
+  $("log-label").textContent = paired ? "Before \xB7 Full native JSON dump" : "Full native JSON dump";
+  $("action").textContent = paired ? "Compare runs" : "Check coverage";
+}
+$("check-form").addEventListener("input", resetResults);
+$("paired").addEventListener("change", updateMode);
+updateMode();
+async function compare(before, after, roster, scorer) {
+  const result = compareNativeTexts(before.text, after.text, roster.text, scorer);
+  result.summary.before_log_sha256 = await sha256(before.bytes);
+  result.summary.after_log_sha256 = await sha256(after.bytes);
+  result.summary.roster_sha256 = await sha256(roster.bytes);
+  return result;
+}
+async function run(isExample, build) {
+  resetResults();
+  const current = sequence;
+  $("check").disabled = true;
+  try {
+    const result = await build();
+    if (current === sequence) render(result, isExample);
+  } catch (error) {
+    if (current !== sequence) return;
+    resetResults();
+    $("input-error").textContent = error.message;
+    $("input-error").hidden = false;
+  } finally {
+    if (current === sequence) $("check").disabled = false;
+  }
+}
+$("example").addEventListener("click", () => run(true, async () => {
+  const result = audit(EXAMPLE);
+  result.summary.source_sha256 = await sha256(new TextEncoder().encode(JSON.stringify(EXAMPLE)));
+  return result;
+}));
+$("compare").addEventListener("click", () => run(true, () => {
+  const { beforeText, afterText, rosterText, scorer } = pairExample();
+  const input = (text) => ({ text, bytes: new TextEncoder().encode(text) });
+  return compare(input(beforeText), input(afterText), input(rosterText), scorer);
+}));
+$("check-form").addEventListener("submit", (event) => {
+  event.preventDefault();
+  run(false, async () => {
+    const scorer = $("scorer").value;
+    const [log, roster, after] = await Promise.all([
+      read($("log-file").files[0], MAX_LOG_BYTES),
+      read($("roster-file").files[0], MAX_BYTES),
+      $("paired").checked ? read($("after-file").files[0], MAX_LOG_BYTES) : null
+    ]);
+    if (after) return compare(log, after, roster, scorer);
+    const result = inspectNativeText(log.text, roster.text, scorer);
+    result.summary.source_log_sha256 = await sha256(log.bytes);
+    result.summary.roster_sha256 = await sha256(roster.bytes);
+    return result;
+  });
+});
+$("clear").addEventListener("click", () => {
+  resetResults();
+  $("check-form").reset();
+  updateMode();
+});
+$("download").addEventListener("click", () => {
+  if (!receipt) return;
+  const url = URL.createObjectURL(new Blob([JSON.stringify(receipt, null, 2) + "\n"], { type: "application/json" }));
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "eval-coverage-receipt.json";
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1e3);
+});
+// Translate only the public coverage vocabulary. Never pass through input strings.
+const anomalyKeys = ["unknown_records", "duplicate_identities", "duplicate_extra_records"];
+const fields = [...STATES, ...anomalyKeys];
+const replayPage = "https://hermes-labs-ai.github.io/eval-coverage-check-action/";
+const classroom = {fail: 1, error_without_score: 1, missing_record: 1};
+
+function compact(summary) {
+  const c = {};
+  for (const key of STATES) if (summary.states[key]) c[key] = summary.states[key];
+  for (const key of anomalyKeys) if (summary.anomalies[key]) c[key] = summary.anomalies[key];
+  if (summary.run_status !== "success") c.run_status = summary.run_status;
+  return c;
+}
+
+// Rebuild a synthetic plan and rerun the shipped audit. Duplicate frequencies
+// are not recoverable. Allocate surplus rows outside the plan first.
+function synthetic(counts) {
+  const invalid = () => { throw new Error("Check counts and duplicate totals. Use 1–10,000 planned cases and at most 10,000 records."); };
+  if (!counts || typeof counts !== "object" || Array.isArray(counts)) invalid();
+  const status = counts.run_status ?? "success";
+  if (!["success", "cancelled", "started", "error"].includes(status)) invalid();
+  for (const [key, n] of Object.entries(counts)) {
+    if (key === "run_status" && n === status) continue;
+    if (!fields.includes(key) || !Number.isSafeInteger(n) || n < 0 || n > MAX_CASES) invalid();
+  }
+  const n = key => counts[key] ?? 0;
+  const size = STATES.reduce((total, key) => total + n(key), 0);
+  const [unknown, groups, extras] = anomalyKeys.map(n);
+  const ambiguous = n("ambiguous_record"), outside = groups - ambiguous;
+  const repeats = outside ? Math.min(extras - ambiguous, unknown - outside) : 0;
+  const surplus = extras - ambiguous - repeats;
+  if (!size || size > MAX_CASES || outside < 0 || unknown < 2 * outside ||
+      extras < groups || (!ambiguous && surplus) ||
+      size - n("missing_record") + unknown + extras - repeats > MAX_CASES) invalid();
+  const planned = [], records = [];
+  const outcomes = {explicit_unscored: "unscored", error_with_unscored: "unscored",
+    error_with_score: "scored", error_without_score: "no_scorer_result", ambiguous_record: "scored"};
+  for (const key of STATES) {
+    for (let i = 0; i < n(key); i++) {
+      const item = {id: planned.length + 1, epoch: 1};
+      planned.push(item);
+      if (key === "missing_record") continue;
+      const record = {...item, outcome: outcomes[key] ?? key, error: key.startsWith("error_")};
+      records.push(record);
+      if (key === "ambiguous_record") {
+        records.push(record);
+        if (!i) for (let j = 0; j < surplus; j++) records.push(record);
+      }
+    }
+  }
+  for (let i = 0; i < unknown - repeats; i++) {
+    const row = {id: "other-" + i, epoch: 1, outcome: "scored", error: false};
+    records.push(row);
+    if (i < outside) records.push(row);
+    if (!i) for (let j = 0; j < repeats - outside; j++) records.push(row);
+  }
+  const result = audit({schema_version: 1, run: {id: "synthetic", attempt: "1", scorer: "grade", status}, planned, records});
+  result.summary.synthetic = true;
+  return result;
+}
+
+function showReplay() {
+  if (!receipt) return;
+  const summary = receipt.before ? receipt[$("side").value] : receipt;
+  const json = JSON.stringify(compact(summary));
+  $("pattern").value = json;
+  $("share-url").value = replayPage + "#counts=" + encodeURIComponent(json);
+  $("expect").textContent = summary.status === "complete"
+    ? "This workflow should pass. Even a wrong answer can have a score."
+    : "This workflow should fail the coverage check. Look for the reason in the job summary.";
+  $("yaml").value = `name: Replay evaluation coverage
+on: workflow_dispatch
+permissions: {}
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: hermes-labs-ai/eval-coverage-check-action/replay@17d55443c83a9dd3ef859bf56a822993a675a64e
+        with:
+          counts: '${json}'`;
+}
+
+function play(text) {
+  let result;
+  try {
+    result = synthetic(parseInput(text, {maxBytes: 1024}));
+  } catch {
+    resetResults();
+    $("pattern").value = "";
+    $("replay-error").textContent = "Invalid counts. Use the three-case example or paste a valid counts object from the action.";
+    $("edit-counts").open = true;
+    $("pattern").focus();
+    return;
+  }
+  run(true, () => result);
+}
+$("side").addEventListener("change", showReplay);
+$("try-gap").addEventListener("click", () => play(JSON.stringify(classroom)));
+$("all-scored").addEventListener("click", () => play('{"fail":3}'));
+$("run-counts").addEventListener("click", () => play($("pattern").value));
+$("pattern").addEventListener("input", () => {
+  resetResults(true);
+});
+for (const id of ["share-url", "yaml"]) {
+  $("select-" + id).addEventListener("click", () => {
+    $(id).focus();
+    $(id).select();
+  });
+}
+function openReplay() {
+  if (!location.hash.startsWith("#counts=")) return;
+  let input = "";
+  try {
+    if (location.hash.length < 4096) input = decodeURIComponent(location.hash.slice(8));
+  } catch { /* Reject malformed links without echoing arbitrary text. */ }
+  play(input);
+}
+window.addEventListener("hashchange", openReplay);
+openReplay();
+</script>
+</head>
+<body>
+  <header class="top"><a target="_blank" rel="noopener noreferrer" href="https://hermes-labs.ai/" class="brand">Hermes Labs <span>/ tools</span></a><span class="local">Local processing · No account</span></header>
+  <main>
+    <section class="intro" aria-labelledby="title">
+      <p class="eyebrow">Eval Coverage Check · Inspect AI</p>
+      <h1 id="title">Can three wrong answers pass?</h1>
+      <p class="lede">Start with a wrong answer, a crash and a missing case. Then score all three as wrong. Does the coverage check pass?</p>
+      <div class="replay" id="replay">
+      <button class="primary" id="try-gap">Run the three cases</button>
+      <button class="secondary" id="all-scored">Score all three as wrong</button>
+      <details id="edit-counts"><summary>Edit counts or replay a GitHub report</summary>
+        <p>Paste only the JSON object after <code>counts:</code> in a replay workflow. Use public or synthetic examples here. A replay creates synthetic cases and checks coverage. It cannot tell you why a score is missing.</p>
+        <label for="pattern">Case counts</label>
+        <textarea id="pattern" rows="3" maxlength="1024" autocomplete="off" spellcheck="false">{"fail":1,"error_without_score":1,"missing_record":1}</textarea>
+        <button class="primary" id="run-counts">Run these counts</button>
+      </details>
+      <p role="alert" id="replay-error"></p>
+      </div>
+      <div class="intro-actions"><button id="example" class="primary" type="button">Try the five-case example <span aria-hidden="true">→</span></button><button id="compare" class="secondary" type="button">Try two runs with matching totals</button><a href="#your-run">Check your own run ↓</a><a target="_blank" rel="noopener noreferrer" href="https://github.com/hermes-labs-ai/eval-coverage-check#install">Python and CI →</a></div>
+    </section>
+    <section id="result" class="result" aria-labelledby="result-title" hidden>
+      <div class="result-top"><div><p id="example-label" class="eyebrow"></p><h2 id="result-title" tabindex="-1"></h2></div><span id="status" class="badge"></span></div>
+      <div id="metrics" class="metrics"></div>
+      <p id="native" class="native"></p>
+      <p id="interpretation"></p>
+      <a href="#replay">Try different counts ↑</a>
+      <div class="replay">
+        <h3>Give someone this coverage check</h3>
+        <label id="which-run" hidden>Replay one run at a time. Paired changes are excluded.
+          <select id="side"><option value="before">Before</option><option value="after">After</option></select>
+        </label>
+        <p>Review the counts before sharing. They may be sensitive. The link and workflow omit files, case IDs and hashes. Anyone with the link can read the counts, including in browser history.</p>
+        <details id="share"><summary>Get a browser link or GitHub workflow</summary>
+          <label for="share-url">Synthetic replay link</label>
+          <textarea readonly rows="3" id="share-url" spellcheck="false"></textarea>
+          <button class="secondary" id="select-share-url">Select link to copy</button>
+          <a href="#replay">Change the counts ↑</a>
+          <p>For GitHub Actions, save this file on your default branch and select <strong>Run workflow</strong>. No checkout or model is needed.</p>
+          <label for="yaml">.github/workflows/coverage-demo.yml</label>
+          <textarea readonly rows="11" id="yaml" spellcheck="false"></textarea>
+          <button class="secondary" id="select-yaml">Select workflow to copy</button>
+          <p id="expect"></p>
+          <a target="_blank" rel="noopener noreferrer" href="https://github.com/marketplace/actions/eval-coverage-check">Check your own Inspect export in CI →</a>
+        </details>
+      </div>
+      <div id="state-table" class="table-wrap" tabindex="0" role="region" aria-label="Coverage table"><table><caption>Every planned case belongs to exactly one state</caption><thead><tr><th scope="col">Evidence state</th><th scope="col">Cases</th><th scope="col">Meaning</th></tr></thead><tbody id="states"></tbody></table></div>
+      <p id="anomalies" role="status"></p>
+      <details id="local"><summary>Show planned case states locally</summary><p class="quiet">These IDs remain in this page. The aggregate download omits them.</p><label id="pair-filter" hidden>Show cases
+        <select id="transition"><option value="">All outcomes</option><option value="ic">Improved</option><option value="ci">Regressed</option><option value="cc">Both correct</option><option value="ii">Both incorrect</option><option value="missing">Missing record</option><option value="withheld">Withheld</option></select>
+      </label>
+      <p id="match-count" class="quiet" role="status" hidden></p>
+      <div class="table-wrap" tabindex="0" role="region" aria-label="Local case states"><table><thead><tr><th scope="col">Case ID</th><th scope="col">Type</th><th scope="col">Epoch</th><th scope="col" id="first-state">State</th><th scope="col" id="second-state" hidden>After</th><th scope="col" id="outcome" hidden>Outcome</th></tr></thead><tbody id="cases"></tbody></table></div></details>
+      <button id="download" type="button" class="secondary">Download aggregate receipt ↓</button>
+      <p class="quiet">The receipt includes counts and checker version. File checks also include input hashes. It omits case IDs, run labels, prompts, answers and tracebacks.</p>
+    </section>
+    <section id="your-run" class="input-section" aria-labelledby="input-title">
+      <p class="eyebrow">Use your own evidence</p><h2 id="input-title">One or two runs. One roster. One scorer.</h2>
+      <p>Export a full local log from <strong>Inspect AI 0.3.295 or 0.3.297</strong>, then choose that dump and your independently frozen list of planned <code>id</code> / <code>epoch</code> pairs. No manual score classification.</p>
+      <pre tabindex="0" aria-label="Code example"><code>inspect log dump run.eval &gt; run.json</code></pre>
+      <p class="quiet">Use a local log path. Keep your roster fixed before the run; do not generate it from the results you want to check.</p>
+      <form id="check-form">
+        <label class="toggle"><input type="checkbox" id="paired" aria-controls="after-field"> Compare two runs</label>
+        <div class="fields"><label><span id="log-label">Full native JSON dump</span> <input id="log-file" type="file" accept=".json,application/json" required><span>20 MiB maximum. Header-only exports are rejected.</span></label>
+          <label id="after-field" hidden>After · Full native JSON dump <input id="after-file" type="file" accept=".json,application/json" disabled required><span>20 MiB maximum. Use the same task, roster and scorer.</span></label>
+          <label>Planned roster JSON <input id="roster-file" type="file" accept=".json,application/json" required><span>2 MiB maximum, 1–10,000 unique cases.</span></label>
+          <label class="scorer">Exact scorer key <input id="scorer" type="text" maxlength="200" placeholder="compare_answer" required autocomplete="off" spellcheck="false"></label></div>
+        <button class="primary" id="check" type="submit"><span id="action">Check coverage</span> <span aria-hidden="true">→</span></button>
+      </form>
+      <p id="input-error" class="error" role="alert" hidden></p>
+      <details><summary>Roster format and limits</summary><pre tabindex="0" aria-label="Code example"><code>[
+  { "id": "case-a", "epoch": 1 },
+  { "id": "case-b", "epoch": 1 }
+]</code></pre><p>IDs match exactly: integer <code>1</code> and string <code>"1"</code> are distinct. Each epoch needs its own planned pair. Supply a full native log for each run. You choose the attempts to compare. Only error-free C and I scores on both sides qualify for comparison. Other Inspect versions, JSONL, Promptfoo exports and raw <code>.eval</code> uploads are not supported here.</p></details>
+      <div class="privacy"><strong>Use synthetic or public examples here.</strong><p>The checker reads files in browser memory. For private logs, download the source and run it offline. The hosting provider may record page visits. Clear removes the selection. A shared link can remain in browser history.</p><button id="clear" type="button" class="text-button">Clear selected files and results</button></div>
+    </section>
+    <section class="next" aria-labelledby="next-title"><div><p class="eyebrow">Make it repeatable</p><h2 id="next-title">Use the same check in CI.</h2><p>The downloadable source uses the same accounting core as this page. Exit <code>0</code> means complete score evidence, <code>1</code> means incomplete or held, and <code>2</code> means invalid input. A complete check can still contain failed evaluations.</p><pre tabindex="0" aria-label="Code example"><code>set -o pipefail
+inspect log dump run.eval | \
+  node check-inspect.mjs --stdin planned.json compare_answer</code></pre><p>For two runs, exit <code>0</code> requires comparable C or I labels on every planned case, even if a case regressed.</p><pre tabindex="0" aria-label="Compare two exports"><code>node check-pair.mjs before.json after.json planned.json compare_answer</code></pre><p>Want CI to catch a regression even when the totals match? Add <code>--fail-on-regression</code> before <code>before.json</code>. A complete comparison exits <code>3</code> if any C became I. Missing or withheld evidence still exits <code>1</code>. <a target="_blank" rel="noopener noreferrer" href="https://github.com/hermes-labs-ai/eval-coverage-check/blob/v0.3.0/browser/README.md">See the CI command and exit codes</a>.</p><p><a target="_blank" rel="noopener noreferrer" href="https://github.com/hermes-labs-ai/eval-coverage-check/releases/download/v0.3.0/eval-coverage-check.zip">Download source and CI example ↓</a> <span class="quiet">Node 22+ · No npm packages</span></p></div><aside role="note"><h3>Need to place the failure?</h3><p>This check shows coverage gaps. It does not tell you why the records are missing, whether the roster is right, or whether the scorer is reliable.</p><p><a target="_blank" rel="noopener noreferrer" href="https://hermes-labs.ai/research/inspect-ai-score-missing-samples">Read the worked Inspect analysis →</a></p><p></p></aside></section>
+    <footer><a target="_blank" rel="noopener noreferrer" href="https://hermes-labs.ai/">Hermes Labs</a><span>Coverage is evidence about the record. It is not a quality certificate.</span><a target="_blank" rel="noopener noreferrer" href="https://github.com/hermes-labs-ai/eval-coverage-check/blob/v0.3.0/browser/README.md">Method and source notes</a></footer>
+  </main>
+</body>
+</html>

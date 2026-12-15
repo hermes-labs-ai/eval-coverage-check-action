@@ -6,6 +6,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from urllib.parse import unquote
 
 from eval_coverage_check import check_inspect
 
@@ -55,6 +56,8 @@ class ReplayTests(unittest.TestCase):
                 report = render(receipt, {})
                 extracted = json.loads(re.search(r"counts: '(.+)'", report)[1])
                 self.assertEqual(extracted, counts)
+                fragment = re.search(r"#counts=([^)]+)", report)[1]
+                self.assertEqual(json.loads(unquote(fragment)), counts)
                 second = audit(*fixtures(extracted))
                 self.assertEqual(second, receipt)
                 self.assertIn(
