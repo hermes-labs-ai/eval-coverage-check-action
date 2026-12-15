@@ -64,6 +64,15 @@ class ReplayTests(unittest.TestCase):
                     "Synthetic replay", render(second, {"COVERAGE_SYNTHETIC": "true"})
                 )
 
+    def test_public_example_matches_generated_summary(self):
+        counts = {"fail": 1, "error_without_score": 1, "missing_record": 1}
+        report = render(audit(*fixtures(counts)), {})
+        excerpt, divider, _ = report.partition("<details>")
+        self.assertTrue(divider)
+        self.assertIn("[Replay these counts in your browser]", excerpt)
+        readme = Path(__file__).resolve().parents[1] / "README.md"
+        self.assertIn(excerpt, readme.read_text(encoding="utf-8"))
+
     def test_private_data_stays_out(self):
         plan, log = fixtures({"pass": 1, "missing_record": 1})
         plan[0]["id"] = log["samples"][0]["id"] = "private-case"
