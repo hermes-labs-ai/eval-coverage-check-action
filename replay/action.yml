@@ -1,0 +1,34 @@
+name: 'Replay coverage with synthetic cases'
+description: 'Generate temporary Inspect fixtures from aggregate counts and run Eval Coverage Check. For demonstrations only.'
+inputs:
+  counts:
+    description: 'JSON object of case counts and optional run status from a coverage summary.'
+    required: true
+outputs:
+  report:
+    description: 'Path to the synthetic replay summary.'
+    value: ${{ steps.replay.outputs.report }}
+runs:
+  using: composite
+  steps:
+    - id: python
+      uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v6
+      with:
+        python-version: '3.12'
+        update-environment: false
+    - name: Recreate synthetic case states and check coverage
+      id: replay
+      shell: bash
+      env:
+        PYTHON_PATH: ${{ steps.python.outputs.python-path }}
+        REPLAY_COUNTS: ${{ inputs.counts }}
+        COVERAGE_REF: ${{ github.action_ref }}
+        COVERAGE_REPO: ${{ github.action_repository }}
+      run: |
+        fixtures="$(mktemp -d "$RUNNER_TEMP/coverage-demo.XXXXXX")"
+        trap 'rm -rf "$fixtures"' EXIT
+        scripts="$GITHUB_ACTION_PATH/../scripts"
+        "$PYTHON_PATH" -I "$scripts/replay.py" "$fixtures"
+        export INSPECT_LOG="$fixtures/run.json" PLANNED_ROSTER="$fixtures/plan.json" SCORER_KEY=grade
+        export COVERAGE_SYNTHETIC=true COVERAGE_SUMMARY=true
+        bash "$scripts/run-action.sh"

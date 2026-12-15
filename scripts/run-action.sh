@@ -19,6 +19,15 @@ status=0
 if [[ -s "$receipt" ]]; then
   printf 'receipt=%s\n' "$receipt" >> "$GITHUB_OUTPUT"
   cat "$receipt"
+  if [[ "${COVERAGE_SUMMARY:-true}" == true && -n "${GITHUB_STEP_SUMMARY:-}" ]]; then
+    if report="$(mktemp "${RUNNER_TEMP}/eval-coverage-report.XXXXXX")" &&
+        "$environment/bin/python" -I -B "$(dirname "$0")/summary.py" "$receipt" > "$report" &&
+        cat "$report" >> "$GITHUB_STEP_SUMMARY"; then
+      printf 'report=%s\n' "$report" >> "$GITHUB_OUTPUT" || echo "::warning::Report path unavailable."
+    else
+      echo "::warning::Could not write the coverage summary."
+    fi
+  fi
 else
   rm -f "$receipt"
 fi

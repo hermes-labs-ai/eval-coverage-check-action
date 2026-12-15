@@ -33,19 +33,50 @@ jobs:
           log: ${{ runner.temp }}/incomplete run.json
           roster: ${{ runner.temp }}/planned cases.json
           scorer: grade
+      - name: Extract the generated example
+        id: example
+        shell: bash
+        env:
+          REPORT: ${{ steps.incomplete.outputs.report }}
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          import re
+          from pathlib import Path
+
+          report = Path(os.environ["REPORT"]).read_text()
+          counts = re.search(r"counts: '(.+)'", report)[1]
+          assert json.loads(counts) == {"pass": 1, "missing_record": 1}
+          with open(os.environ["GITHUB_OUTPUT"], "a") as output:
+              print("counts=" + counts, file=output)
+          PY
+      - name: Run the reader's synthetic example
+        id: replay
+        continue-on-error: true
+        uses: ./replay
+        with:
+          counts: ${{ steps.example.outputs.counts }}
       - name: Verify runner outcomes and recorded counts
         shell: bash
         env:
+          REPLAY_OUTCOME: ${{ steps.replay.outcome }}
+          REPLAY_REPORT: ${{ steps.replay.outputs.report }}
+          REPORT: ${{ steps.incomplete.outputs.report }}
           COMPLETE: ${{ steps.complete.outputs.receipt }}
           INCOMPLETE: ${{ steps.incomplete.outputs.receipt }}
           INCOMPLETE_OUTCOME: ${{ steps.incomplete.outcome }}
         run: |
           test "$INCOMPLETE_OUTCOME" = failure
+          test "$REPLAY_OUTCOME" = failure
           python3 - <<'PY'
           import json
           import os
           from pathlib import Path
 
+          report = Path(os.environ["REPORT"]).read_text()
+          replay = Path(os.environ["REPLAY_REPORT"]).read_text()
+          assert replay == report.replace("Evaluation coverage", "Synthetic replay", 1)
           complete = json.loads(Path(os.environ["COMPLETE"]).read_text())
           incomplete = json.loads(Path(os.environ["INCOMPLETE"]).read_text())
           assert complete["status"] == "complete", complete

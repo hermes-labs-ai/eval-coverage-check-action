@@ -14,7 +14,13 @@ inputs:
   scorer:
     description: 'Exact scorer key used in the Inspect AI export.'
     required: true
+  summary:
+    description: 'Write aggregate coverage counts and a synthetic replay to the job summary. Set to false to disable.'
+    default: 'true'
 outputs:
+  report:
+    description: 'Path to the Markdown summary on the runner. Empty when disabled or unavailable.'
+    value: ${{ steps.coverage.outputs.report }}
   receipt:
     description: 'Path to the aggregate JSON receipt on the runner. Empty if the checker rejects the input.'
     value: ${{ steps.coverage.outputs.receipt }}
@@ -33,5 +39,9 @@ runs:
         PYTHON_PATH: ${{ steps.python.outputs.python-path }}
         INSPECT_LOG: ${{ inputs.log }}
         PLANNED_ROSTER: ${{ inputs.roster }}
+        COVERAGE_SUMMARY: ${{ inputs.summary }}
+        COVERAGE_REF: ${{ github.action_ref }}
+        COVERAGE_REPO: ${{ github.action_repository }}
+        COVERAGE_SYNTHETIC: 'false'
         SCORER_KEY: ${{ inputs.scorer }}
       run: bash "$GITHUB_ACTION_PATH/scripts/run-action.sh"
