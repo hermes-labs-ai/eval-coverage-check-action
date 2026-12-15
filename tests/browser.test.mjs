@@ -20,8 +20,8 @@ test('bundled page pins both inline assets and disables network requests', () =>
 // Use the exact standalone functions, without DOM bindings or network access.
 const core = code.slice(0, code.indexOf('var $ ='));
 const generator = code.slice(code.indexOf('const anomalyKeys'), code.indexOf('function showReplay'));
-const {compact, synthetic, parseInput} = vm.runInNewContext(
-  core + generator + '\n({compact, synthetic, parseInput})', {TextEncoder});
+const {compact, synthetic, parseInput, audit, EXAMPLE} = vm.runInNewContext(
+  core + generator + '\n({compact, synthetic, parseInput, audit, EXAMPLE})', {TextEncoder});
 
 test('Marketplace link yields the classroom result and a reusable example', () => {
   const fragment = readme.match(/#counts=([^)]+)/)[1];
@@ -49,4 +49,12 @@ test('preserve holds, omit raw data and reject invalid shapes', () => {
     assert.throws(() => synthetic(invalid));
   }
   assert.throws(() => parseInput('{"fail":1,"fail":2}'));
+});
+
+test('the five-case example has no native run status to pass to the replay action', () => {
+  const original = audit(EXAMPLE).summary;
+  const pattern = compact(original);
+  assert.equal(original.run_status, 'not_supplied');
+  assert.ok(!Object.hasOwn(pattern, 'run_status'));
+  assert.deepEqual(synthetic(pattern).summary.states, original.states);
 });
