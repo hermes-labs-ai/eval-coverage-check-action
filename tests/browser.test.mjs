@@ -58,3 +58,10 @@ test('the five-case example has no native run status to pass to the replay actio
   assert.ok(!Object.hasOwn(pattern, 'run_status'));
   assert.deepEqual(synthetic(pattern).summary.states, original.states);
 });
+
+test('the setup and exported workflows both pin a release with browser links', () => {
+  const pin = '718ff60ce8e392c64dfe45cf3258451811e42604'; // v0.3.0
+  const root = 'hermes-labs-ai/eval-coverage-check-action';
+  assert.ok(readme.includes(`uses: ${root}@${pin} # v0.3.0`));
+  assert.ok(code.includes(`uses: ${root}/replay@${pin}\n`));
+});

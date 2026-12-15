@@ -22,7 +22,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
-      - uses: hermes-labs-ai/eval-coverage-check-action@17d55443c83a9dd3ef859bf56a822993a675a64e # v0.2.0
+      - uses: hermes-labs-ai/eval-coverage-check-action@718ff60ce8e392c64dfe45cf3258451811e42604 # v0.3.0
         with:
           log: evals/run.json
           roster: evals/planned.json
@@ -39,7 +39,7 @@ The action supports Linux and macOS runners. It installs the hash-pinned [Eval C
 
 ## Reproduce a coverage gap
 
-The example pins v0.2.0, which produces a workflow in the job summary. Copy its `counts` JSON into the [browser replay](https://hermes-labs-ai.github.io/eval-coverage-check-action/#replay) under **Edit counts or replay a GitHub report**. The original v0.1.0 prints JSON only.
+In a v0.3.0 job summary, choose **Replay these counts in your browser**. Change a count and run the example again. The new workflow will produce its own replay link. If you have a v0.2.0 summary, paste its `counts` JSON into the [browser replay](https://hermes-labs-ai.github.io/eval-coverage-check-action/#replay) under **Edit counts or replay a GitHub report**. The original v0.1.0 prints JSON only.
 
 Open the workflow summary and expand **Reproduce these counts in another repository**. The example works without your logs, a checkout or a model. Copy the workflow into your own repository and run it manually. For example, `{"pass": 1, "missing_record": 1}` fails with one of two cases scored. Change it to `{"pass": 1, "fail": 1}` and run again. Both cases now have scores, so coverage succeeds. Each run produces a fresh example.
 
