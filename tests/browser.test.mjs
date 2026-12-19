@@ -91,3 +91,14 @@ test('offline instructions use the same release as the runner', () => {
   assert.ok(html.includes(url + '/releases/download/v' + version + '/eval-coverage-check.zip'));
   assert.ok(html.includes(url + '/blob/v' + version + '/browser/README.md'));
 });
+
+test('the free analysis precedes a fixed, private route to paid help', () => {
+  const aside = html.match(/<aside role="note">([\s\S]*?)<\/aside>/)[1];
+  const guide = 'https://hermes-labs.ai/research/inspect-ai-score-missing-samples';
+  const brief = 'https://hermes-labs.ai/?lead_origin=eval-coverage#written-brief';
+  const links = Array.from(aside.matchAll(/<a [^>]*href="([^"]+)"/g), m => m[1]);
+  assert.deepEqual(links, [guide, brief]);
+  assert.ok(aside.includes('rel="noopener noreferrer" href="' + brief + '">Request a paid evaluation diagnosis'));
+  assert.equal(html.split(brief).length - 1, 1);
+  assert.ok(!code.includes('written-brief'));
+});
